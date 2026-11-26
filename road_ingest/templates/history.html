@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}变更与认定记录 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>认定记录（含作废）</h2>
+  <p class="muted">片段更正会写入一条“作废”记录；同一重叠对的原确认不再生效，改回原值也须重新认定。</p>
+  {% if decisions %}
+  <table>
+    <thead><tr><th>时间</th><th>动作</th><th>片段 A</th><th>片段 B</th><th>重叠对标识</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for d in decisions %}
+      <tr>
+        <td class="mono">{{ d.at }}</td>
+        <td>
+          {% if d.action == 'confirm' %}<span class="badge confirmed">认定复拍</span>
+          {% elif d.action == 'revoke' %}<span class="badge pending">撤回</span>
+          {% else %}<span class="badge void">作废</span>{% endif %}
+        </td>
+        <td class="mono">{{ d.a_no }}</td>
+        <td class="mono">{{ d.b_no }}</td>
+        <td class="mono small">{{ d.pair_uid }}</td>
+        <td>{{ d.reason or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有认定记录。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>导入批次</h2>
+  {% if batches %}
+  <table>
+    <thead><tr><th>批次</th><th>时间</th><th>文件</th><th>行数</th><th>新增</th><th>更正</th><th>原样</th><th>新增重叠对</th><th>移除重叠对</th><th>作废认定</th></tr></thead>
+    <tbody>
+      {% for b in batches %}
+      <tr>
+        <td>#{{ b.id }}</td>
+        <td class="mono">{{ b.created_at }}</td>
+        <td>{{ b.filename or '—' }}</td>
+        <td>{{ b.total }}</td>
+        <td>{{ b.inserted }}</td>
+        <td>{{ b.corrected }}</td>
+        <td>{{ b.unchanged }}</td>
+        <td>{{ b.pairs_created }}</td>
+        <td>{{ b.pairs_removed }}</td>
+        <td>{{ b.decisions_voided }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有导入批次。</p>
+  {% endif %}
+</section>
+{% endblock %}

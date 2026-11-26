@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}总览 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="grid">
+  <div class="card stat">
+    <span class="num">{{ stats.segments }}</span>
+    <span class="label">片段总数</span>
+  </div>
+  <div class="card stat">
+    <span class="num">{{ stats.pending_pairs }}</span>
+    <span class="label">待认定重叠对</span>
+  </div>
+  <div class="card stat">
+    <span class="num">{{ stats.confirmed_pairs }}</span>
+    <span class="label">已认定复拍</span>
+  </div>
+  <div class="card stat">
+    <span class="num">{{ stats.blocked_segments }}</span>
+    <span class="label">因重叠未认定被拦截</span>
+  </div>
+  <div class="card stat">
+    <span class="num">{{ stats.exportable_segments }}</span>
+    <span class="label">可入仓片段</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>批量新增 / 更正片段</h2>
+  <p class="muted">
+    上传 CSV：唯一片段号、路段、车道、起始米数、终止米数。按片段号新增或更正，
+    同号再次上报且内容完全相同不算更正。整批校验通过才会写入；任何一行有问题整批拒绝。
+  </p>
+  <form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data" class="upload">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="file" name="file" accept=".csv,text/csv" required>
+    <button type="submit">校验并写入整批</button>
+  </form>
+  <form method="post" action="{{ url_for('import_sample') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="ghost">一键载入样例批次</button>
+  </form>
+  <p class="muted">
+    {% if sample_exists %}
+      没有文件？<a href="{{ url_for('sample_csv') }}">下载可试的样例 CSV</a>，
+      其中 G101 上行 001/002（480–500）、003/004（1400–1500）与 G102 上行 001/002（700–750）是重叠对。
+    {% endif %}
+  </p>
+</section>
+
+<section class="card">
+  <h2>入仓下载</h2>
+  <p class="muted">
+    下载始终按已保存的认定状态生成，不重新计算重叠。仍有未认定重叠对的片段不会出现。
+  </p>
+  <p>
+    <a class="button" href="{{ url_for('download') }}">下载当前可入仓 CSV</a>
+    <a class="button ghost" href="{{ url_for('pairs', status='pending') }}">处理待认定重叠（{{ stats.pending_pairs }}）</a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>最近批次</h2>
+  {% if batches %}
+  <table>
+    <thead>
+      <tr><th>批次</th><th>时间</th><th>文件</th><th>行数</th><th>新增</th><th>更正</th><th>原样</th><th>新增重叠对</th><th>移除重叠对</th><th>作废认定</th></tr>
+    </thead>
+    <tbody>
+      {% for b in batches %}
+      <tr>
+        <td>#{{ b.id }}</td>
+        <td class="mono">{{ b.created_at }}</td>
+        <td>{{ b.filename or '—' }}</td>
+        <td>{{ b.total }}</td>
+        <td>{{ b.inserted }}</td>
+        <td>{{ b.corrected }}</td>
+        <td>{{ b.unchanged }}</td>
+        <td>{{ b.pairs_created }}</td>
+        <td>{{ b.pairs_removed }}</td>
+        <td>{{ b.decisions_voided }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有导入批次。</p>
+  {% endif %}
+</section>
+{% endblock %}

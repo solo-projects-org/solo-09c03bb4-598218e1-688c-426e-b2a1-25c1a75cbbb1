@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}导入结果 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>批次 #{{ result.batch_id }} 已整批写入</h2>
+  <p class="muted">文件：{{ filename or '—' }}。片段、重叠对与认定已在同一事务内生效。</p>
+  <section class="grid">
+    <div class="card stat"><span class="num">{{ result.total }}</span><span class="label">提交行数</span></div>
+    <div class="card stat"><span class="num">{{ result.inserted }}</span><span class="label">新增</span></div>
+    <div class="card stat"><span class="num">{{ result.corrected }}</span><span class="label">更正</span></div>
+    <div class="card stat"><span class="num">{{ result.unchanged }}</span><span class="label">原样重报</span></div>
+    <div class="card stat"><span class="num">{{ result.pairs_created }}</span><span class="label">新增/重算重叠对</span></div>
+    <div class="card stat"><span class="num">{{ result.pairs_removed }}</span><span class="label">移除旧重叠对</span></div>
+    <div class="card stat"><span class="num">{{ result.decisions_voided }}</span><span class="label">作废旧认定</span></div>
+  </section>
+  <p>
+    <a class="button" href="{{ url_for('pairs', status='pending') }}">处理待认定重叠</a>
+    <a class="button ghost" href="{{ url_for('index') }}">返回总览</a>
+  </p>
+</section>
+
+<section class="card">
+  <h2>逐行处理结果</h2>
+  <table>
+    <thead><tr><th>CSV 行</th><th>片段号</th><th>结果</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for item in result.items %}
+      <tr>
+        <td>{{ item.line_no }}</td>
+        <td class="mono">{{ item.segment_no }}</td>
+        <td>
+          {% if item.status == 'inserted' %}<span class="badge confirmed">新增</span>
+          {% elif item.status == 'corrected' %}<span class="badge pending">更正</span>
+          {% else %}<span class="badge">原样</span>{% endif %}
+        </td>
+        <td>{{ item.detail }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

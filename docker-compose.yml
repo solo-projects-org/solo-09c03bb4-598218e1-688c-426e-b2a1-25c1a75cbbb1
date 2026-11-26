@@ -1,0 +1,16 @@
+services:
+  road-ingest:
+    build: .
+    image: road-ingest-review:latest
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_PATH: /data/road_ingest.sqlite3
+      # Leave empty to auto-generate and persist a key in the data volume.
+      SECRET_KEY: ${SECRET_KEY:-}
+    volumes:
+      - road_ingest_data:/data
+    restart: unless-stopped
+
+volumes:
+  road_ingest_data:

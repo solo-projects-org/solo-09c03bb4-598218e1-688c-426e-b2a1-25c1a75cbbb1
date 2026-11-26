@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <p>{{ message }}</p>
+  <p><a class="button" href="{{ url_for('index') }}">返回总览</a></p>
+</section>
+{% endblock %}

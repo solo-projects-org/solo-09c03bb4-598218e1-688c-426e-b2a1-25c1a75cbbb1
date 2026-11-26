@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}重叠认定 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>重叠对认定</h2>
+  <p class="muted">
+    同路段、同车道、按米数有正长度交集的两片构成一对。认定为复拍后两片都可入仓；
+    撤回应认定后该对重新拦截。片段被更正后，旧认定自动作废，改回原值也须重新认定。
+  </p>
+  <form method="get" action="{{ url_for('pairs') }}" class="filters">
+    <label>状态
+      <select name="status">
+        <option value="" {% if not status %}selected{% endif %}>全部</option>
+        <option value="pending" {% if status == 'pending' %}selected{% endif %}>待认定</option>
+        <option value="confirmed" {% if status == 'confirmed' %}selected{% endif %}>已认定复拍</option>
+      </select>
+    </label>
+    <label>路段
+      <select name="section">
+        <option value="">全部</option>
+        {% for s in sections %}
+        <option value="{{ s }}" {% if s == section %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>车道
+      <select name="lane">
+        <option value="">全部</option>
+        {% for l in lanes %}
+        <option value="{{ l }}" {% if l == lane %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit">筛选</button>
+    <a class="button ghost" href="{{ url_for('pairs') }}">重置</a>
+  </form>
+</section>
+
+{% if not pairs %}
+<section class="card empty">
+  <p>当前筛选下没有重叠对。{% if stats.segments == 0 %}请先到<a href="{{ url_for('index') }}">总览</a>导入样例或 CSV。{% endif %}</p>
+</section>
+{% else %}
+<section class="card">
+  <table class="pairs-table">
+    <thead>
+      <tr>
+        <th>状态</th><th>路段 / 车道</th><th>片段 A</th><th>片段 B</th><th>重叠米数</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pairs %}
+      <tr class="{{ 'row-pending' if p.state == 'pending' else 'row-confirmed' }}">
+        <td>
+          {% if p.state == 'pending' %}
+            <span class="badge pending">待认定</span>
+          {% else %}
+            <span class="badge confirmed">已认定复拍</span>
+          {% endif %}
+        </td>
+        <td>{{ p.road_section }}<br><span class="muted">{{ p.lane }}</span></td>
+        <td>
+          <strong>{{ p.a_no }}</strong>
+          <span class="mono muted">{{ p.a_start }} – {{ p.a_end }} m</span>
+        </td>
+        <td>
+          <strong>{{ p.b_no }}</strong>
+          <span class="mono muted">{{ p.b_start }} – {{ p.b_end }} m</span>
+        </td>
+        <td class="mono">{{ p.overlap_m }} m</td>
+        <td>
+          <form method="post" action="{{ url_for('decide', pair_uid=p.pair_uid) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="expected_state" value="{{ p.state }}">
+            <input type="hidden" name="status" value="{{ status }}">
+            <input type="hidden" name="section" value="{{ section }}">
+            <input type="hidden" name="lane" value="{{ lane }}">
+            {% if p.state == 'pending' %}
+              <button type="submit" name="action" value="confirm">认定为复拍</button>
+            {% else %}
+              <button type="submit" name="action" value="revoke" class="ghost">撤回认定</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

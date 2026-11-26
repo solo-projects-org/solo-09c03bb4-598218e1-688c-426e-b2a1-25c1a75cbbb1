@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}片段台账 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>片段台账</h2>
+  <p class="muted">版本号在每次实际更正时加一；原样重报不加。被待认定重叠拦截的片段标红，不会进入下载。</p>
+  {% if segments %}
+  <table>
+    <thead><tr><th>片段号</th><th>路段</th><th>车道</th><th>起始</th><th>终止</th><th>长度</th><th>版本</th><th>最近更新</th><th>入仓</th></tr></thead>
+    <tbody>
+      {% for s in segments %}
+      {% set blocked = s.segment_no in blocked_nos %}
+      <tr class="{{ 'row-pending' if blocked else '' }}">
+        <td class="mono">{{ s.segment_no }}</td>
+        <td>{{ s.road_section }}</td>
+        <td>{{ s.lane }}</td>
+        <td class="mono">{{ s.start_m }}</td>
+        <td class="mono">{{ s.end_m }}</td>
+        <td class="mono">{{ lengths[s.segment_no] }}</td>
+        <td>{{ s.revision }}</td>
+        <td class="mono">{{ s.updated_at }}</td>
+        <td>{% if blocked %}<span class="badge pending">被拦截</span>{% else %}<span class="badge confirmed">可入仓</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">还没有片段，请先到<a href="{{ url_for('index') }}">总览</a>导入。</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}校验未通过 · 路面巡检影像入仓核验{% endblock %}
+{% block content %}
+<section class="card">
+  <h2>整批未写入：CSV 校验未通过</h2>
+  <p class="muted">文件 {{ filename or '—' }} 有 {{ errors|length }} 个问题。整批拒绝，数据库未发生任何改动。修正后重新上传即可。</p>
+  <ol class="errors">
+    {% for message in errors %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ol>
+  <p><a class="button" href="{{ url_for('index') }}">返回重新上传</a></p>
+</section>
+{% endblock %}
